@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Máy Dự Báo Thời Tiết</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 50px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        h1 {
+            color: #f8fafc;
+            margin-bottom: 40px;
+            font-size: 32px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 15px;
+            color: #cbd5e1;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 16px;
+            font-size: 18px;
+            border: 2px solid #475569;
+            border-radius: 12px;
+            transition: all 0.3s;
+            margin-bottom: 25px;
+            background: #1e293b;
+            color: #f8fafc;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: #0f172a;
+        }
+
+        button {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 16px 48px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .loading-section {
+            display: none;
+        }
+
+        .loading-section.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #334155;
+            border-top: 5px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #94a3b8;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .result-section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-text {
+            color: #cbd5e1;
+            font-size: 20px;
+            line-height: 1.6;
+        }
+
+        .temperature {
+            color: #3b82f6;
+            font-weight: bold;
+            font-size: 24px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌤️ Máy Dự Báo Thời Tiết</h1>
+        
+        <div class="input-section" id="inputSection">
+            <label for="temperature">Nhập nhiệt độ hiện tại của nơi bạn ở:</label>
+            <input type="number" id="temperature" step="0.1">
+            <button onclick="predictWeather()">Dự Báo</button>
+        </div>
+
+        <div class="loading-section" id="loadingSection">
+            <div class="spinner"></div>
+            <p class="loading-text">Siêu máy tính AI đang dự báo thời tiết...</p>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <p class="result-text">
+                Xin lỗi, tôi chỉ biết nhiệt độ nơi bạn ở là: 
+                <span class="temperature" id="resultTemp"></span>°C
+            </p>
+            <button onclick="reset()" style="margin-top: 20px;">Thử Lại</button>
+        </div>
+    </div>
+
+    <script>
+        function predictWeather() {
+            const tempInput = document.getElementById('temperature');
+            const temp = tempInput.value;
+
+            if (temp === '' || isNaN(temp)) {
+                alert('Vui lòng nhập nhiệt độ hợp lệ!');
+                return;
+            }
+
+            // Ẩn phần input
+            document.getElementById('inputSection').classList.add('hidden');
+            
+            // Hiện phần loading
+            document.getElementById('loadingSection').classList.add('active');
+
+            // Sau 3 giây, hiện kết quả
+            setTimeout(() => {
+                document.getElementById('loadingSection').classList.remove('active');
+                document.getElementById('resultTemp').textContent = temp;
+                document.getElementById('resultSection').classList.add('active');
+            }, 3000);
+        }
+
+        function reset() {
+            document.getElementById('temperature').value = '';
+            document.getElementById('inputSection').classList.remove('hidden');
+            document.getElementById('resultSection').classList.remove('active');
+        }
+
+        // Cho phép nhấn Enter để submit
+        document.getElementById('temperature').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                predictWeather();
+            }
+        });
+    </script>
+</body>
+</html>
